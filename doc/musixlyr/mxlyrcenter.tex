@@ -1,0 +1,146 @@
+%%
+%% mxlyrcenter.tex: vowel centering in musixlyr (lbssousa/musixtex fork)
+%%
+%% Copyright (C) 2026 Laercio de Sousa
+%%
+%% This document is free software: you can redistribute it and/or modify it
+%% under the terms of the GNU General Public License as published by the
+%% Free Software Foundation, either version 3 of the License, or (at your
+%% option) any later version.
+%%
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{musixtex}
+\input musixlyr
+\usepackage[margin=25mm]{geometry}
+
+\makeatletter
+% a thin rule through the middle of each note head
+\def\mk{\zcharnote{-5}{\kern0.5\qn@width\vrule width0.3pt height0pt depth5.5ex}}
+\makeatother
+\newcommand\cs[1]{\texttt{\char`\\#1}}
+
+\title{Vowel centering in musixlyr}
+\author{musixlyr 2.2, lbssousa/musixtex fork of MusiXTeX}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{What it does}
+
+musixlyr 2.1c centres every syllable as a whole under its note, and puts a
+syllable that starts a melisma flush left with the note.  Like gregoriotex,
+this version anchors each syllable on its \emph{vowel group} instead: the
+vowel, the diphthong, or a group of letters you mark, is centred on the
+first note of the syllable, and the consonants hang out on both sides.  The
+spacing between syllables, the hyphens and the melisma rules work as
+before, measured from the real edges of the syllable.
+
+In the example, a thin rule marks the middle of each note head.
+
+\nobarnumbers
+\generalmeter{\meterfrac44}
+\setsongraise1{-1mm}
+\newcommand\example{%
+  \resetlyrics
+  \setlyrics{la}{Ky-ri-e_3 e-lé-i-son, Chri-stus}%
+  \assignlyrics1{la}%
+  \begin{music}
+  \startextract
+   \NOTes\mk\qu g\mk\qu h\en
+   \NOTes\mk\ql i\mk\ibl0j0\qb0j\mk\qb0i\tqb0h\en\bar
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\qu h\en\bar
+   \NOTes\mk\ql i\mk\ql j\en
+  \endextract
+  \end{music}\bigskip}
+
+\medskip\noindent Vowel centering (the default):\par\nobreak\smallskip
+\example
+
+\noindent musixlyr 2.1c (\cs{lyrcentering\{syllable\}}):\par\nobreak\smallskip
+\lyrcentering{syllable}\example\lyrcentering{vowel}
+
+\section{Finding the vowel group}
+
+For each syllable, in this order:
+
+\begin{enumerate}
+\item A group of letters between the \emph{centre delimiters}, \texttt{[}
+  and \texttt{]} by default, is the centre: \verb|s[tr]a|, \verb|[pl]ain|.
+  The delimiters are not printed.  This works in every engine and with any
+  \TeX{} material in the syllable: \verb|{\it i}[ta]lic|.
+\item Otherwise, if the syllable is plain text (no control sequences,
+  braces or spaces), the vowel group is found by the rules of the current
+  language, which are Gregorio's: the first run of vowels, skipping a
+  \emph{prefix} such as Latin \emph{i} or \emph{u} before another vowel
+  (\emph{Ie}-sus, \emph{qu}am) and taking in a \emph{suffix} after it
+  (English \emph{w}).  A syllable without vowels is centred on a
+  \emph{secondary} string if it has one (the \emph{r} of Czech
+  \emph{krk}).
+\item Otherwise the syllable is centred as a whole, as in musixlyr 2.1c.
+  Use the delimiters for syllables with accents written as macros, such
+  as \verb|l\'e|: \verb|l[\'e]|.
+\end{enumerate}
+
+In LuaTeX the rules come from \texttt{musixlyr-vowels.dat}, read by
+\texttt{musixlyr-vowels.lua}; it has Latin, Portuguese, English, Church
+Slavonic (also for Polish, Czech and Slovak) and Hungarian, in the format of
+Gregorio's \texttt{gregorio-vowels.dat}, so rules written for Gregorio work
+here.  In pdf\TeX{} and Xe\TeX{} they come from \texttt{musixlyr-vowels.tex}:
+Latin, Portuguese and English.  pdf\TeX{} handles UTF-8 accented letters
+too.
+
+\section{Commands}
+
+\begin{description}
+\item[\cs{lyrcentering\{vowel\}}] Anchor syllables on their vowel group
+  (the default).
+\item[\cs{lyrcentering\{syllable\}}] musixlyr 2.1c's placement: whole
+  syllables centred, melisma starts flush left.  The output is the same as
+  2.1c's, except that the centre delimiters are not printed.
+\item[\cs{def}\cs{musixlyrcentering\{syllable\}}] before loading musixlyr
+  chooses the initial mode for a whole document.
+\item[\cs{lyrlanguage\{\textit{language}\}}] The language of the vowel
+  rules, \texttt{latin} by default.  Names and aliases: \texttt{latin}
+  (\texttt{la}), \texttt{portuguese} (\texttt{pt}, \texttt{brazil}),
+  \texttt{english} (\texttt{en}); in LuaTeX also \texttt{cu},
+  \texttt{pl}, \texttt{cs}, \texttt{sk}, \texttt{hu}.  An unknown language
+  falls back to Latin, with a message on the terminal.
+\item[\cs{setlyrcenterdelims\{\textit{open}\}\{\textit{close}\}}] Change
+  the centre delimiters, for example \verb|\setlyrcenterdelims()|.  A
+  delimiter character inside braces is printed: \verb|{[}|.
+\item[\cs{lyrvowelrules}, \cs{lyrvowelalias}] Define rules for pdf\TeX{} and
+  Xe\TeX; see \texttt{musixlyr-vowels.tex}.  In LuaTeX, add a language to
+  \texttt{musixlyr-vowels.dat}.
+\end{description}
+
+\cs{llyr} and \cs{leftlyr}\texttt{true} still put a syllable flush left.
+
+\section{Portuguese, with pdf\LaTeX}
+
+\lyrlanguage{pt}
+\setlyrics{pt}{Gló-ria a Deus, quei-ra o pão_ da ma-mãe, guar-da}
+\assignlyrics1{pt}\resetlyrics
+\begin{music}
+\startextract
+ \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\ql j\en\bar
+ \NOTes\mk\qu g\mk\qu h\mk\ql i\qu h\en\bar
+ \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\ql j\en\bar
+ \NOTes\mk\qu g\mk\qu h\en
+\endextract
+\end{music}
+\bigskip
+
+\section{License}
+
+The vowel centering code, \texttt{musixlyr-vowels.lua},
+\texttt{musixlyr-vowels.dat} and \texttt{musixlyr-vowels.tex} are
+GPL-3.0-or-later: the rules and the algorithm come from Gregorio (The
+Gregorio Project), which is GPL-3.0-or-later, and musixlyr is GPL-2.0-or-later,
+so the modified \texttt{musixlyr.tex} is distributed under the GPL version~3
+or later.
+
+\end{document}

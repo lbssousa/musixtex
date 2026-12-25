@@ -22,6 +22,14 @@ to compensate two drawbacks of MusiXTeX's lyrics handling:
    implemented in musixlyr following the example of engraved music.
 
 
+New in version 2.2 (lbssousa/musixtex fork):
+
+ o Vowel centering, as in gregoriotex: each syllable is anchored on
+   its vowel, diphthong or a group of letters marked with [ ], which
+   is centred on its first note.  \lyrcentering{syllable} restores
+   the 2.1c placement.  See mxlyrcenter.pdf.
+
+
 New in version 2.1:
 
  o \appendlyrics: Appends additional lyrics to existing lyrics line
