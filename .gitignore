@@ -1,0 +1,12 @@
+# TeX build output
+*.aux
+*.log
+*.mx1
+*.mx2
+*.idx
+*.ilg
+*.ind
+*.toc
+# nix
+result
+result-*
