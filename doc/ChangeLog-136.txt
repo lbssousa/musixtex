@@ -1,0 +1,7 @@
+
+Changes from MusiXTeX 135 to 136:
+
+  *  Support for Turkish classical music accidentalsi; see musixmkm.tex.
+  *  Re-define \hlthick to produce thicker ledger lines.
+  *  Provide thinner accidentals; see musixthacc.tex.
+  *  Thicker Postscript hairpins.

@@ -1,0 +1,5 @@
+
+Changes from MusiXTeX 136 to 137:
+
+ *  added small ss fonts
+ *  added extension library musixmtab.tex supporting "modern" tablature

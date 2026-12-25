@@ -1,0 +1,5 @@
+
+Changes from MusiXTeX 137 to 138:
+
+ *  added \lastbarpos\lin@pos to \updat@context 
+    (error reported by Wilfried Lingenberg to tex-music mail list)
