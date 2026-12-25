@@ -25,9 +25,15 @@
 %%
 %%  E-mail:  rainer.dunker@web.de
 %%
+%% Version 2.2 (lbssousa/musixtex fork) adds vowel centering, whose rules
+%% and algorithm follow Gregorio (Copyright (C) 2015-2026 The Gregorio
+%% Project, GPL-3.0-or-later).  This modified file is therefore distributed
+%% under the GNU General Public License version 3 or (at your option) any
+%% later version.  Copyright (C) 2026 Laercio de Sousa for the additions.
+%%
 \ifx\undefined\lyr\else\endinput\fi
-\immediate\write16{MusiXLYRics 2.1c\space<June 10, 2003>}
-\def\musixlyrversion{2.12}
+\immediate\write16{MusiXLYRics 2.2\space<lbssousa/musixtex fork, vowel centering>}
+\def\musixlyrversion{2.2}
 
 \makeatletter
 
@@ -373,7 +379,7 @@
   %\show\@nochtext
   \ifx\@nochtext\empty
     % no more text
-    \@hyphenfalse\@lyric{???}%
+    \@hyphenfalse\lyr@anchoredfalse\@lyric{???}%
   \else
     \@textvar=\expandafter{\@nochtext}%
     \expandafter\next@syllable\the\@textvar\relax\relax
@@ -427,7 +433,7 @@
   % melisma pending?
   \ifx\emp@tst#4\emp@tst   % no melisma
     \let\melisma@spec\empty
-    \@lyric{\evtl@klein{\evtl@punktweg{#3}}\evtl@komma}%
+    \lyr@syllable{#3}%
   \else                   % melisma
     \ifx\emp@tst#3\emp@tst % syllable empty, d.i. in mid-melisma
       \parse@melisma@tail#4\@end
@@ -435,9 +441,9 @@
         \lyrruleend
       \fi
     \else             % syllable non-empty, d.i. at melisma start
-      \leftlyrtrue\@strichtrue
+      \lyr@melleft\@strichtrue
       \parse@melisma@start#4\@end
-      \@lyric{\evtl@klein{\evtl@punktweg{#3}}\evtl@komma}%
+      \lyr@syllable{#3}%
     \fi               % at melisma start
   \fi                 % in melisma
   %
@@ -485,11 +491,12 @@
      \lyr@processingtrue
      \setbox\lyr@box=\hbox{#1}%
      \setbox\lyr@hyphen@box=\hbox{\lyrhyphenchar}%
+     \lyr@setanchor
      % Zwischenraum zu voriger Silbe ermitteln:
      \get@lyrspace
      \ifleftlyr\else
        % Silbe zentriert -> Zwischenraum entspr. kleiner:
-       \advance\y@v -0.5\wd\lyr@box
+       \advance\y@v -\lyr@anchor
        \advance\y@v  0.5\qn@width   %  halbe Notenkopfbreite dazu
      \fi
      % Bindestrich von voriger Silbe anhaengig?
@@ -523,7 +530,11 @@
        {\ifleftlyr
           \aftergroup\rlap    % linksbuendig
         \else
-          \aftergroup\qlrlap  % zentriert
+          \iflyr@anchored
+            \aftergroup\lyr@anchorlap % am Zentrum verankert
+          \else
+            \aftergroup\qlrlap  % zentriert
+          \fi
         \fi}%
        % Alles Folgende ist Argument fuer obiges \qlrlap bzw. \rlap:
        {% Ist von voriger Silbe noch ein Bindestrich anhaengig?
@@ -547,7 +558,8 @@
         \ifleftlyr
           \advance\y@v \wd\lyr@box
         \else
-          \advance\y@v 0.5\wd\lyr@box
+          \advance\y@v \wd\lyr@box
+          \advance\y@v -\lyr@anchor
           \advance\y@v 0.5\qn@width                   % halbe Notenkopfbreite dazu
         \fi
         \expandafter\xdef\csname stp@\text@name\endcsname{\the\y@v}% Startposition setzen
@@ -1089,7 +1101,8 @@
   \@next}
 
 % Silben abseits vom Haupttext ausgeben:
-\def\lyric@ii*#1{\forall@verses{\@context\evtl@hyph\@lyric{#1}}\evtl@nolyr}
+\def\lyric@ii*#1{\forall@verses{\@context\evtl@hyph\lyr@split{#1}%
+  \expandafter\@lyric\expandafter{\the\lyr@txt}}\evtl@nolyr}
 
 % Manipulationen einzelner Haupttext-Silben:
 \def\forall@context#1{\forall@verses{\add@context{#1}}}
@@ -1127,7 +1140,8 @@
   \fi}
 
 % Melisma beginnen und abschliessen:
-\def\beginmel{\forall@verses{\llyr\lyrrule\add@context\lyricsoff}}
+\def\beginmel{\forall@verses{\forall@context{\lyr@melleft}\lyrrule
+  \add@context\lyricsoff}}
 \def\endmel{\forall@verses{\lyrruleend\add@context\lyricson}}
 
 %
@@ -1158,5 +1172,457 @@
   \dp\lyr@linkbox=0pt
   % Bogen setzen:
   \box\lyr@linkbox}
+
+%%%%%%%%%%
+%
+%  Vowel centering (lbssousa/musixtex fork; GPL-3.0-or-later)
+%
+%  Each syllable is anchored on its vowel, diphthong or a group of
+%  letters marked by hand, which is centred on the note head, as
+%  gregoriotex does.  A syllable is split into pre | centre | post:
+%
+%   1. a group marked with the centre delimiters ([ and ] by default,
+%      see \setlyrcenterdelims) is the centre, in every engine;
+%   2. otherwise, for a syllable of plain letters (no control
+%      sequences, braces or spaces), the vowel group is found by
+%      gregorio's rules: by musixlyr-vowels.lua and the rules file
+%      musixlyr-vowels.dat in LuaTeX, by the rules defined with
+%      \lyrvowelrules (musixlyr-vowels.tex) in other engines;
+%   3. otherwise the whole syllable is centred, as before.
+%
+%  \lyrcentering{syllable} restores musixlyr 2.1c's placement, including
+%  the left alignment at melisma starts.
+%
+%%%%%%%%%%
+\newif\iflyr@anchored
+\newif\iflyr@found
+\newif\iflyr@test
+\newif\iflyr@bad
+\newif\iflyr@delim
+\newif\iflyr@nextvowel
+\newif\iflyr@inprefix
+\newif\iflyr@lua
+\newif\iflyr@eightbit
+\newdimen\lyr@anchor
+\newbox\lyr@partbox
+\newtoks\lyr@txt
+\newtoks\lyr@pretoks
+\newtoks\lyr@ctrtoks
+\newcount\lyr@cnta
+\newcount\lyr@cntb
+\newcount\lyr@nletters
+\newcount\lyr@pending
+\newcount\lyr@curt
+\newcount\lyr@i
+\newcount\lyr@j
+\newcount\lyr@start
+\newcount\lyr@end
+\newcount\lyr@best
+
+\def\lyr@stop{\lyr@stop}
+\def\lyr@nil{\lyr@nil}
+\def\lyr@nilmac{\lyr@nil}
+\long\def\lyr@firstoftwo#1#2{#1}
+\long\def\lyr@secondoftwo#1#2{#2}
+\def\lyr@mark{\lyr@mark}
+\def\lyr@markmac{\lyr@mark}
+\def\lyr@ifempty#1{%
+  \if\relax\detokenize{#1}\relax
+    \expandafter\lyr@firstoftwo
+  \else
+    \expandafter\lyr@secondoftwo
+  \fi}
+\long\def\lyr@gobblemark\lyr@mark{}
+
+% In pdfTeX a UTF-8 character is several byte tokens; XeTeX and LuaTeX
+% read one token per character.
+\ifdefined\XeTeXversion \lyr@eightbitfalse
+\else\ifdefined\directlua \lyr@eightbitfalse
+\else \lyr@eightbittrue
+\fi\fi
+
+%
+% public interface
+%
+\def\lyr@vowelstr{vowel}
+\def\lyr@syllablestr{syllable}
+\def\lyrcentering#1{%
+  \edef\lyr@centering{#1}%
+  \ifx\lyr@centering\lyr@vowelstr\else
+    \ifx\lyr@centering\lyr@syllablestr\else
+      \errmessage{musixlyr: unknown centering "#1" (use vowel or syllable)}%
+      \let\lyr@centering\lyr@vowelstr
+    \fi
+  \fi}
+% \def\musixlyrcentering{syllable} before loading musixlyr sets the
+% initial mode for a whole document
+\ifx\musixlyrcentering\undefined
+  \lyrcentering{vowel}%
+\else
+  \lyrcentering{\musixlyrcentering}%
+\fi
+
+% melisma starts are left aligned only in syllable mode
+\def\lyr@melleft{\ifx\lyr@centering\lyr@syllablestr \leftlyrtrue\fi}
+
+\def\lyrlanguage#1{\edef\lyr@lang{#1}}
+\lyrlanguage{latin}
+
+\def\setlyrcenterdelims#1#2{%
+  \def\lyr@testdelim##1#1##2\lyr@nil{%
+    \lyr@ifempty{##2}{\lyr@delimfalse}{\lyr@delimtrue}}%
+  \def\lyr@hasdelim##1{\lyr@testdelim##1#1\lyr@nil}%
+  \def\lyr@parsedelims##1#1##2#2##3\lyr@nil{%
+    \lyr@pretoks=\expandafter{\lyr@gobblemark##1}%
+    \lyr@ctrtoks={##2}%
+    \lyr@stripclose##3#2\lyr@nil
+    \lyr@txt=\expandafter{\the\lyr@pretoks##2}%
+    \lyr@txt=\expandafter{\the\expandafter\lyr@txt\the\toks@}}%
+  \def\lyr@stripclose##1#2##2\lyr@nil{\toks@={##1}}%
+  \def\lyr@delimsplit##1{\lyr@parsedelims\lyr@mark##1#2\lyr@nil}}
+\setlyrcenterdelims[]
+
+%
+% split a syllable: sets \lyr@txt (the syllable without delimiters),
+% \lyr@pretoks, \lyr@ctrtoks and \iflyr@anchored
+%
+\def\lyr@split#1{%
+  \lyr@anchoredfalse
+  \lyr@txt={#1}\lyr@pretoks={}\lyr@ctrtoks={}%
+  \lyr@hasdelim{#1}%
+  \iflyr@delim
+    \lyr@delimsplit{#1}%
+    \lyr@anchoredtrue
+  \else
+    \ifx\lyr@centering\lyr@vowelstr \lyr@auto{#1}\fi
+  \fi
+  % left alignment and syllable mode don't use the anchor
+  \ifleftlyr \lyr@anchoredfalse \fi
+  \ifx\lyr@centering\lyr@syllablestr \lyr@anchoredfalse \fi
+  \iflyr@anchored
+    \edef\lyr@tmp{\the\lyr@ctrtoks}%
+    \ifx\lyr@tmp\empty \lyr@anchoredfalse \fi
+  \fi}
+
+% a syllable from the lyrics text, as \@lyric typesets it
+\def\lyr@syllable#1{%
+  \lyr@split{#1}%
+  \edef\lyr@tmp{\noexpand\@lyric{\noexpand\evtl@klein{%
+    \noexpand\evtl@punktweg{\the\lyr@txt}}\noexpand\evtl@komma}}%
+  \lyr@tmp}
+
+% width from the syllable's left edge to the middle of its centre
+\def\lyr@setanchor{%
+  \iflyr@anchored
+    \setbox\lyr@partbox=\hbox{\evtl@klein{\the\lyr@pretoks}}%
+    \lyr@anchor=\wd\lyr@partbox
+    \setbox\lyr@partbox=\hbox{\evtl@klein{\the\lyr@ctrtoks}}%
+    \advance\lyr@anchor 0.5\wd\lyr@partbox
+  \else
+    \lyr@anchor=0.5\wd\lyr@box
+  \fi}
+
+\def\lyr@anchorlap#1{\rlap{\kern0.5\qn@width\kern-\lyr@anchor\hbox{#1}}}
+
+%
+% automatic detection
+%
+\def\lyr@spacetest#1 #2\lyr@nil{\lyr@ifempty{#2}{\lyr@testfalse}{\lyr@testtrue}}
+
+\def\lyr@auto#1{%
+  \edef\lyr@str{\detokenize{#1}}%
+  \expandafter\lyr@spacetest\lyr@str{} \lyr@nil
+  \iflyr@test\else
+    \lyr@foundfalse
+    \iflyr@lua
+      \edef\lyr@res{\directlua{tex.sprint(musixlyr.split(
+        "\luaescapestring{\lyr@str}", "\luaescapestring{\lyr@lang}"))}}%
+      \ifx\lyr@res\empty\else
+        \expandafter\lyr@setcounts\lyr@res\lyr@nil
+        \lyr@foundtrue
+      \fi
+    \else
+      \expandafter\lyr@toletters\expandafter{\lyr@str}%
+      \iflyr@bad\else
+        \lyr@resolvelang
+        \lyr@findcenter
+      \fi
+    \fi
+    \iflyr@found
+      \lyr@splittoks{#1}%
+      \lyr@anchoredtrue
+    \fi
+  \fi}
+
+\def\lyr@setcounts#1,#2\lyr@nil{\lyr@cnta=#1\relax \lyr@cntb=#2\relax}
+
+% take \lyr@cnta tokens into \lyr@pretoks and the next \lyr@cntb into
+% \lyr@ctrtoks; the syllable holds single tokens only (no braces, no spaces)
+\def\lyr@splittoks#1{\lyr@take#1\lyr@stop}
+\def\lyr@take#1{%
+  \ifx#1\lyr@stop
+    \let\lyr@nxt\relax
+  \else
+    \ifnum\lyr@cnta>\z@
+      \lyr@pretoks=\expandafter{\the\lyr@pretoks#1}%
+      \advance\lyr@cnta\m@ne
+    \else
+      \ifnum\lyr@cntb>\z@
+        \lyr@ctrtoks=\expandafter{\the\lyr@ctrtoks#1}%
+        \advance\lyr@cntb\m@ne
+      \fi
+    \fi
+    \let\lyr@nxt\lyr@take
+  \fi
+  \lyr@nxt}
+
+%
+% TeX rules: split a detokenized string into letters \lyr@l@<i>, each of
+% \lyr@t@<i> tokens; \iflyr@bad if it holds a backslash, brace or #
+%
+\def\lyr@toletters#1{%
+  \lyr@nletters\z@ \lyr@badfalse \lyr@pending\z@
+  \def\lyr@cur{}\lyr@curt\z@
+  \lyr@tl@scan#1\lyr@stop}
+
+\def\lyr@tl@scan#1{%
+  \ifx#1\lyr@stop
+    \lyr@tl@flush
+    \let\lyr@nxt\relax
+  \else
+    \lyr@cnta=`#1\relax
+    \ifnum\lyr@cnta=92 \lyr@badtrue\fi
+    \ifnum\lyr@cnta=123 \lyr@badtrue\fi
+    \ifnum\lyr@cnta=125 \lyr@badtrue\fi
+    \ifnum\lyr@cnta=35 \lyr@badtrue\fi
+    \lyr@testfalse
+    \iflyr@eightbit
+      \ifnum\lyr@pending>\z@
+        \ifnum\lyr@cnta>127 \ifnum\lyr@cnta<192 \lyr@testtrue\fi\fi
+      \fi
+    \fi
+    \iflyr@test % UTF-8 continuation byte
+      \edef\lyr@cur{\lyr@cur#1}%
+      \advance\lyr@curt\@ne
+      \advance\lyr@pending\m@ne
+    \else
+      \lyr@tl@flush
+      \def\lyr@cur{#1}\lyr@curt\@ne
+      \lyr@pending\z@
+      \iflyr@eightbit
+        \ifnum\lyr@cnta>191 \lyr@pending\@ne\fi
+        \ifnum\lyr@cnta>223 \lyr@pending\tw@\fi
+        \ifnum\lyr@cnta>239 \lyr@pending\thr@@\fi
+      \fi
+    \fi
+    \let\lyr@nxt\lyr@tl@scan
+  \fi
+  \lyr@nxt}
+
+\def\lyr@tl@flush{%
+  \ifx\lyr@cur\empty\else
+    \advance\lyr@nletters\@ne
+    \expandafter\let\csname lyr@l@\the\lyr@nletters\endcsname\lyr@cur
+    \expandafter\edef\csname lyr@t@\the\lyr@nletters\endcsname{\the\lyr@curt}%
+    \def\lyr@cur{}%
+  \fi}
+
+%
+% TeX rules: definition
+%
+%  \lyrvowelrules{<language>}{<vowels>}{<prefixes>}{<suffixes>}{<secondary>}
+%    <vowels>: the vowel letters, one after another
+%    <prefixes>, <suffixes>, <secondary>: comma-separated strings
+%  \lyrvowelalias{<alias>}{<language>}
+%
+\def\lyrvowelalias#1#2{\expandafter\xdef\csname lyr@alias@#1\endcsname{#2}}
+
+\def\lyrvowelrules#1#2#3#4#5{%
+  \expandafter\gdef\csname lyr@rules@#1\endcsname{}%
+  \def\lyr@rl{#1}%
+  % vowels
+  \edef\lyr@str{\detokenize{#2}}%
+  \expandafter\lyr@toletters\expandafter{\lyr@str}%
+  \lyr@i\z@
+  \loop\ifnum\lyr@i<\lyr@nletters
+    \advance\lyr@i\@ne
+    \expandafter\global\expandafter\let
+      \csname lyr@v@#1@\csname lyr@l@\the\lyr@i\endcsname\endcsname\lyr@mark
+  \repeat
+  \lyr@deflist{pfx}{#1}{#3}%
+  \lyr@deflist{sfx}{#1}{#4}%
+  \lyr@deflist{sec}{#1}{#5}}
+
+% store a comma-separated list as \lyr@item{<string>}{<letters>}...
+\def\lyr@deflist#1#2#3{%
+  \expandafter\gdef\csname lyr@#1@#2\endcsname{}%
+  \def\lyr@listname{lyr@#1@#2}%
+  \lyr@ifempty{#3}{}{\lyr@deflist@i#3,\lyr@nil,}}
+\def\lyr@deflist@i#1,{%
+  \def\lyr@tmpb{#1}%
+  \ifx\lyr@tmpb\lyr@nilmac\else
+    \lyr@ifempty{#1}{}{%
+      \edef\lyr@str{\detokenize{#1}}%
+      \expandafter\lyr@toletters\expandafter{\lyr@str}%
+      \expandafter\xdef\csname\lyr@listname\endcsname{%
+        \expandafter\expandafter\expandafter\unexpanded
+          \expandafter\expandafter\expandafter{\csname\lyr@listname\endcsname}%
+        \noexpand\lyr@item{\lyr@str}{\the\lyr@nletters}}}%
+    \expandafter\lyr@deflist@i
+  \fi}
+
+% \lyr@lang -> \lyr@rl, a language with TeX rules (Latin otherwise)
+\def\lyr@resolvelang{%
+  \edef\lyr@rl{\lyr@lang}%
+  \lyr@resolvealias
+  \expandafter\ifx\csname lyr@rules@\lyr@rl\endcsname\relax
+    \expandafter\ifx\csname lyr@warned@\lyr@lang\endcsname\relax
+      \immediate\write16{musixlyr: no vowel rules for language
+        "\lyr@lang"; using Latin}%
+      \expandafter\gdef\csname lyr@warned@\lyr@lang\endcsname{}%
+    \fi
+    \def\lyr@rl{latin}%
+  \fi}
+\def\lyr@resolvealias{%
+  \expandafter\ifx\csname lyr@alias@\lyr@rl\endcsname\relax\else
+    \edef\lyr@rl{\csname lyr@alias@\lyr@rl\endcsname}%
+    \expandafter\lyr@resolvealias
+  \fi}
+
+%
+% TeX rules: find the vowel group (gregorio's gregorio_find_vowel_group)
+%
+\def\lyr@isvowel#1{%
+  \expandafter\ifx
+      \csname lyr@v@\lyr@rl @\csname lyr@l@\the#1\endcsname\endcsname\relax
+    \lyr@testfalse
+  \else
+    \lyr@testtrue
+  \fi}
+
+% \lyr@seen ends with a prefix?
+\def\lyr@ifendswith#1#2{%
+  \def\lyr@ew##1#2\lyr@mark##2\lyr@nil{%
+    \lyr@ifempty{##2}{\lyr@testfalse}{\lyr@testtrue}}%
+  \lyr@ew#1\lyr@mark#2\lyr@mark\lyr@nil}
+\def\lyr@checkprefix{%
+  \lyr@inprefixfalse
+  \def\lyr@item##1##2{%
+    \expandafter\lyr@ifendswith\expandafter{\lyr@seen}{##1}%
+    \iflyr@test \lyr@inprefixtrue \fi}%
+  \csname lyr@pfx@\lyr@rl\endcsname}
+
+% the longest list item at the start of \lyr@rest, in letters -> \lyr@best
+\def\lyr@ifstartswith#1#2{%
+  \def\lyr@sw##1#2##2\lyr@nil{%
+    \def\lyr@tmpa{##1}%
+    \ifx\lyr@tmpa\lyr@markmac \lyr@testtrue \else \lyr@testfalse \fi}%
+  \lyr@sw\lyr@mark#1#2\lyr@nil}
+\def\lyr@longest#1{%
+  \lyr@best\z@
+  \def\lyr@item##1##2{%
+    \expandafter\lyr@ifstartswith\expandafter{\lyr@rest}{##1}%
+    \iflyr@test \ifnum##2>\lyr@best \lyr@best=##2\relax \fi \fi}%
+  \csname lyr@#1@\lyr@rl\endcsname}
+
+% letters #1 to \lyr@nletters -> \lyr@rest
+\def\lyr@setrest#1{%
+  \def\lyr@rest{}%
+  \lyr@j=#1\relax
+  \lyr@setrest@i}
+\def\lyr@setrest@i{%
+  \ifnum\lyr@j>\lyr@nletters\else
+    \edef\lyr@rest{\lyr@rest\csname lyr@l@\the\lyr@j\endcsname}%
+    \advance\lyr@j\@ne
+    \expandafter\lyr@setrest@i
+  \fi}
+
+\def\lyr@findcenter{%
+  \lyr@foundfalse
+  \lyr@i\z@
+  \def\lyr@seen{}%
+  \lyr@fc@loop
+  \iflyr@found\else \lyr@i\z@ \lyr@fc@secondary \fi
+  \iflyr@found \lyr@counttokens \fi}
+
+\def\lyr@fc@loop{%
+  \ifnum\lyr@i<\lyr@nletters
+    \advance\lyr@i\@ne
+    \edef\lyr@seen{\lyr@seen\csname lyr@l@\the\lyr@i\endcsname}%
+    \lyr@isvowel\lyr@i
+    \iflyr@test
+      \lyr@nextvowelfalse
+      \lyr@j=\lyr@i \advance\lyr@j\@ne
+      \ifnum\lyr@j>\lyr@nletters\else
+        \lyr@isvowel\lyr@j
+        \iflyr@test \lyr@nextvoweltrue \fi
+      \fi
+      \lyr@inprefixfalse
+      \iflyr@nextvowel \lyr@checkprefix \fi
+      \iflyr@inprefix\else
+        \lyr@start=\lyr@i \lyr@end=\lyr@i
+        \lyr@extendvowels
+        \lyr@j=\lyr@end \advance\lyr@j\@ne
+        \lyr@setrest\lyr@j
+        \lyr@longest{sfx}%
+        \advance\lyr@end\lyr@best
+        \lyr@foundtrue
+      \fi
+    \fi
+    \iflyr@found \let\lyr@nxt\relax \else \let\lyr@nxt\lyr@fc@loop \fi
+  \else
+    \let\lyr@nxt\relax
+  \fi
+  \lyr@nxt}
+
+\def\lyr@extendvowels{%
+  \ifnum\lyr@end<\lyr@nletters
+    \lyr@j=\lyr@end \advance\lyr@j\@ne
+    \lyr@isvowel\lyr@j
+    \iflyr@test
+      \lyr@end=\lyr@j
+      \expandafter\expandafter\expandafter\lyr@extendvowels
+    \fi
+  \fi}
+
+\def\lyr@fc@secondary{%
+  \ifnum\lyr@i<\lyr@nletters
+    \advance\lyr@i\@ne
+    \lyr@setrest\lyr@i
+    \lyr@longest{sec}%
+    \ifnum\lyr@best>\z@
+      \lyr@start=\lyr@i
+      \lyr@end=\lyr@i \advance\lyr@end\lyr@best \advance\lyr@end\m@ne
+      \lyr@foundtrue
+      \let\lyr@nxt\relax
+    \else
+      \let\lyr@nxt\lyr@fc@secondary
+    \fi
+  \else
+    \let\lyr@nxt\relax
+  \fi
+  \lyr@nxt}
+
+% letters -> token counts: \lyr@cnta before the centre, \lyr@cntb in it
+\def\lyr@counttokens{%
+  \lyr@cnta\z@ \lyr@cntb\z@
+  \lyr@j\z@
+  \loop\ifnum\lyr@j<\lyr@end
+    \advance\lyr@j\@ne
+    \ifnum\lyr@j<\lyr@start
+      \advance\lyr@cnta\csname lyr@t@\the\lyr@j\endcsname\relax
+    \else
+      \advance\lyr@cntb\csname lyr@t@\the\lyr@j\endcsname\relax
+    \fi
+  \repeat}
+
+%
+% rules: Lua in LuaTeX, TeX otherwise
+%
+\ifdefined\directlua
+  \directlua{musixlyr = require("musixlyr-vowels")}%
+  \lyr@luatrue
+\fi
+\input musixlyr-vowels.tex
 
 \makeatother

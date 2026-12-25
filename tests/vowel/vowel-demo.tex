@@ -1,0 +1,37 @@
+% Vowel centering, side by side with musixlyr 2.1c's placement.
+% A thin rule under the staff marks the middle of each note head: in vowel
+% mode it runs through the vowel group; in syllable mode, through the
+% middle of the whole syllable.  ASCII only, so that any engine prints it.
+\input musixtex
+\input musixlyr
+\makeatletter
+\def\mk{\zcharnote{-5}{\kern0.5\qn@width\vrule width0.3pt height0pt depth5.5ex}}
+\makeatother
+\nobarnumbers
+\generalsignature0
+\generalmeter{\meterfrac44}
+\setsongraise1{-1mm}
+
+\def\example#1{%
+  \resetlyrics
+  \setlyrics{la}{Ky-ri-e_3 e-le-i-son, Chri-stus quam strin-gens}%
+  \setlyrics{m}{s[tr]a o[ns] [pl]ain stra spring}%
+  \assignlyrics1{la}%
+  \line{\hss\bf #1\hss}\smallskip
+  \startextract
+   \NOTes\mk\qu g\mk\qu h\en
+   \NOTes\mk\ql i\mk\ibl0j0\qb0j\mk\qb0i\tqb0h\en\bar
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\qu h\en\bar
+   \NOTes\mk\ql i\mk\ql j\mk\ql i\mk\qu h\en\bar
+  \endextract
+  \assignlyrics1{m}\resetlyrics
+  \startextract
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\ql j\en\bar
+   \NOTes\mk\qu g\en
+  \endextract
+  \bigskip}
+
+\example{vowel (default)}
+\lyrcentering{syllable}
+\example{syllable (musixlyr 2.1c)}
+\bye

@@ -1,0 +1,87 @@
+% Checks musixlyr's syllable splitting (\lyr@split) in any engine.
+% Typeset with pdftex, xetex or luatex; prints "split-test: N failures".
+\input musixtex
+\input musixlyr
+\makeatletter
+\newcount\failures \newcount\checks
+\def\check#1#2#3{% syllable, language, expected centre (NONE: not anchored)
+  \global\advance\checks\@ne
+  \begingroup
+    \lyrlanguage{#2}%
+    \lyr@split{#1}%
+    \iflyr@anchored
+      \edef\got{\detokenize\expandafter{\the\lyr@ctrtoks}}%
+    \else
+      \edef\got{\detokenize{NONE}}%
+    \fi
+    \edef\want{\detokenize{#3}}%
+    \ifx\got\want\else
+      \immediate\write16{FAIL [#2] \detokenize{#1}: want \want, got \got}%
+      \global\advance\failures\@ne
+    \fi
+  \endgroup}
+\def\checktxt#1#2{% syllable, expected text without delimiters
+  \global\advance\checks\@ne
+  \begingroup
+    \lyr@split{#1}%
+    \edef\got{\detokenize\expandafter{\the\lyr@txt}}%
+    \edef\want{\detokenize{#2}}%
+    \ifx\got\want\else
+      \immediate\write16{FAIL text \detokenize{#1}: want \want, got \got}%
+      \global\advance\failures\@ne
+    \fi
+  \endgroup}
+
+% Latin
+\check{Ky}{latin}{y}
+\check{ri}{latin}{i}
+\check{e}{latin}{e}
+\check{lé}{latin}{é}
+\check{son}{latin}{o}
+\check{quam}{latin}{a}
+\check{iu}{latin}{u}
+\check{cae}{latin}{ae}
+\check{lau}{latin}{au}
+\check{Chri}{latin}{i}
+\check{stus}{latin}{u}
+\check{la}{la}{a}
+% Portuguese
+\check{glói}{pt}{ói}
+\check{ção}{portuguese}{ão}
+\check{quei}{pt}{ei}
+\check{guar}{pt}{a}
+\check{mãe}{pt}{ãe}
+\check{viu}{pt}{iu}
+% English: suffix and secondary
+\check{now}{en}{ow}
+\check{rhythm}{en}{y}
+% no centre, or not plain text
+\check{hmm}{latin}{NONE}
+\check{\'e}{latin}{NONE}
+\check{a~e}{latin}{a}
+% manual delimiters, in every engine and with TeX material
+\check{s[tr]a}{latin}{tr}
+\check{\'e[x]}{latin}{x}
+\check{{\it a}[b]c}{latin}{b}
+\check{ab[c}{latin}{c}
+\checktxt{s[tr]a}{stra}
+\checktxt{{x}[a]b}{{x}ab}
+\checktxt{plain}{plain}
+\checktxt{{[}a}{{[}a}
+% a literal bracket in braces is not a delimiter (braces: no automatic centre)
+\check{{[}a}{latin}{NONE}
+% other delimiters
+\setlyrcenterdelims()
+\check{s(tr)a}{latin}{tr}
+\check{s[tr]a}{latin}{a}
+\setlyrcenterdelims[]
+% syllable mode and left alignment never anchor
+\lyrcentering{syllable}
+\check{son}{latin}{NONE}
+\check{s[o]n}{latin}{NONE}
+\checktxt{s[o]n}{son}
+\lyrcentering{vowel}
+\begingroup \leftlyrtrue \check{son}{latin}{NONE}\endgroup
+
+\immediate\write16{split-test: \the\failures\space failures in \the\checks\space checks}
+\bye

@@ -1,0 +1,23 @@
+% A piece over three systems (3-pass route through musixflx): two verses,
+% melismas, and "a-do-ra-mus" hyphenated across the first system break.
+\input musixtex
+\input musixlyr
+\nobarnumbers
+% The first system is 3.4pt overfull with or without musixlyr (MusiXTeX 1.41,
+% TeX Live 2026); hide the overfull rule, it says nothing about the lyrics.
+\overfullrule=0pt
+\generalsignature{-1}
+\generalmeter{\meterfrac34}
+\setlyrics{one}{Glo-ri-a_ in ex-cel-sis De-o, et in ter-ra pax ho-mi-ni-bus bo-nae vo-lun-ta-tis. A-men, a-men_}
+\setlyrics{two}{Lau-da-mus te, be-ne-di-ci-mus te, a-do-ra-mus te, glo-ri-fi-ca-mus te, gra-ti-as a-gi-mus ti-bi_}
+\assignlyrics1{one,two}
+\setsongraise1{-1.5mm}
+\startpiece
+% \alaligne and \Endpiece end the last bar of a system themselves
+\def\m{\NOtes\qu g\qu h\ql i\en}
+\def\n{\NOtes\ql j\qu h\qu g\en}
+\m\bar\n\bar\m\bar\n\alaligne
+\m\bar\n\bar\m\alaligne
+\n\bar\m\bar\n
+\Endpiece
+\bye

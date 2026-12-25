@@ -1,0 +1,47 @@
+% Vowel centering with accented letters (XeTeX or LuaTeX: an OpenType font
+% is needed to print them).  LuaTeX finds the vowels with
+% musixlyr-vowels.lua, XeTeX with the TeX rules.
+\ifdefined\directlua \input luaotfload.sty \fi
+\input musixtex
+\input musixlyr
+\ifdefined\directlua
+  \font\uf="file:lmroman10-regular.otf" at 10pt
+\else
+  \font\uf="[lmroman10-regular.otf]" at 10pt
+\fi
+\makeatletter
+\def\mk{\zcharnote{-5}{\kern0.5\qn@width\vrule width0.3pt height0pt depth5.5ex}}
+\makeatother
+\nobarnumbers
+\generalsignature0
+\generalmeter{\meterfrac44}
+\setsongraise1{-1mm}
+
+\def\example#1{%
+  \resetlyrics
+  \lyrlanguage{pt}%
+  \setlyrics{pt}{Gló-ria a Deus, quei-ra o pão_ da ma-mãe, guar-da}%
+  \assignlyrics1{pt}%
+  \line{\hss\bf #1\hss}\smallskip
+  \startextract
+   \znotes\lyrlayout{\uf}\en
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\ql j\en\bar
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\qu h\en\bar
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\ql j\en\bar
+   \NOTes\mk\qu g\en
+  \endextract
+  \lyrlanguage{latin}%
+  \setlyrics{la}{lé-i-son cæ-li Ie-sus æ-ter-na}%
+  \assignlyrics1{la}\resetlyrics
+  \startextract
+   \znotes\lyrlayout{\uf}\en
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\ql j\en\bar
+   \NOTes\mk\qu g\mk\qu h\mk\ql i\mk\ql j\en\bar
+   \NOTes\mk\qu g\en
+  \endextract
+  \bigskip}
+
+\example{vowel (default)}
+\lyrcentering{syllable}
+\example{syllable (musixlyr 2.1c)}
+\bye

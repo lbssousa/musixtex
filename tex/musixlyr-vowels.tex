@@ -1,0 +1,55 @@
+%% musixlyr-vowels.tex: vowel rules for musixlyr's vowel centering in
+%% engines without Lua (pdfTeX, XeTeX).  LuaTeX reads musixlyr-vowels.dat
+%% instead, which has the same rules and more languages.
+%%
+%% Part of the lbssousa/musixtex fork of MusiXTeX.
+%% Copyright (C) 2026 Laercio de Sousa
+%% The Latin and English rules follow Gregorio's (Copyright (C) 2015-2026
+%% The Gregorio Project, GPL-3.0-or-later).
+%%
+%% This program is free software: you can redistribute it and/or modify it
+%% under the terms of the GNU General Public License as published by the
+%% Free Software Foundation, either version 3 of the License, or (at your
+%% option) any later version.
+%%
+%% \lyrvowelrules{<language>}{<vowels>}{<prefixes>}{<suffixes>}{<secondary>}
+%%   <vowels>     the vowel letters, written one after another
+%%   <prefixes>   strings ending in a vowel that, followed by more vowels,
+%%                are not part of the vowel sound (Latin "i", "u")
+%%   <suffixes>   strings after the vowels that belong to the vowel sound
+%%   <secondary>  the centre of a syllable without vowels
+%% The lists are comma-separated, without spaces.  No case folding is done,
+%% so upper- and lower-case forms are listed.
+%%
+%% This file is UTF-8.
+
+\lyrvowelrules{latin}
+  {aàáâăąåAÀÁÂĂĄÅeèéêëěęEÈÉÊËĚĘiìíîIÌÍÎoòóôơőøOÒÓÔƠŐØuùúûưůűUÙÚÛƯŮŰyỳýYỲÝæǽÆǼœŒ}
+  {i,I,u,U}
+  {}
+  {}
+\lyrvowelalias{la}{latin}
+\lyrvowelalias{lat}{latin}
+\lyrvowelalias{Latin}{latin}
+
+\lyrvowelrules{portuguese}
+  {aàáâãAÀÁÂÃeéêEÉÊiíIÍoóôõOÓÔÕuúüUÚÜyY}
+  {qu,Qu,qU,QU,gu,Gu,gU,GU}
+  {}
+  {}
+\lyrvowelalias{pt}{portuguese}
+\lyrvowelalias{por}{portuguese}
+\lyrvowelalias{brazil}{portuguese}
+\lyrvowelalias{brazilian}{portuguese}
+\lyrvowelalias{Portuguese}{portuguese}
+
+\lyrvowelrules{english}
+  {aàáâAÀÁÂeèéêëEÈÉÊËiìíîIÌÍÎoòóôOÒÓÔuùúûUÙÚÛyỳýYỲÝæǽÆǼœŒ}
+  {qu,Qu,qU,QU,gu,Gu,gU,GU,y,Y}
+  {w,W,we,We,wE,WE}
+  {w,W}
+\lyrvowelalias{en}{english}
+\lyrvowelalias{eng}{english}
+\lyrvowelalias{English}{english}
+
+\endinput
