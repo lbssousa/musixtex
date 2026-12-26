@@ -158,9 +158,47 @@ before loading, restores 2.1c; see the musixlyr manual).
 \end{music}
 \bigskip
 
+\section{Lyric ties}
+
+As in gregoriotex, a tilde joins two syllables sung on one note, which is
+how elisions are written in vernacular texts: \verb|Gló-ria~ao| prints a
+small tie between \emph{ria} and \emph{ao}.  For vowel centering the tie
+counts as a consonant, so the centre is the first vowel group, before the
+tie (\emph{ia} here); mark another one by hand if you prefer:
+\verb|ria~[a]o|.
+
+\setlyrics{tie}{Gló-ria~ao Pai, ao Fi-lho~e~ao San-to}
+\assignlyrics1{tie}\resetlyrics
+\begin{music}
+\startextract
+ \NOTes\mk\qu g\mk\qu h\mk\ql i\en\bar
+ \NOTes\mk\qu h\mk\qu g\mk\qu h\en\bar
+ \NOTes\mk\ql i\mk\ql j\en
+\endextract
+\end{music}
+\medskip
+
+\begin{description}
+\item[\cs{setlyrictie\{undertie\}}] The tie below the text (the default),
+  as gregoriotex's \cs{greundertie}.
+\item[\cs{setlyrictie\{overtie\}}, \cs{setlyrictie\{doubletie\}}] The tie
+  above the text, or both, as \cs{greovertie} and \cs{gredoubletie}.
+\item[\cs{setlyrictie\{space\}}] A tilde is \TeX's tie again, an
+  unbreakable space, as in musixlyr 2.1c.
+\item[\cs{lyrtie}] The tie printed for a tilde; \cs{let} it to a macro of
+  your own for another tie, for example \verb|\let\lyrtie\lyrovertie| or
+  \verb|\def\lyrtie{\char"203F}| in Lua\TeX{} or Xe\TeX{} with a font that has
+  U+203F.
+\end{description}
+
+The three ties are 0.2\,em wide and overlap the letters on both sides; they
+are drawn with \verb|$\scriptstyle\smile$| and \verb|$\scriptstyle\frown$|,
+so they also work in plain \TeX.  The tilde is only redefined inside
+syllables: elsewhere it keeps its usual meaning.
+
 \section{License}
 
-The vowel centering code, \texttt{musixlyr-vowels.lua},
+The vowel centering and lyric tie code, \texttt{musixlyr-vowels.lua},
 \texttt{musixlyr-vowels.dat} and \texttt{musixlyr-vowels.tex} are
 GPL-3.0-or-later: the rules and the algorithm come from Gregorio (The
 Gregorio Project), which is GPL-3.0-or-later, and musixlyr is GPL-2.0-or-later,

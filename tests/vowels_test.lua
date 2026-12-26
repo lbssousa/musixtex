@@ -37,6 +37,8 @@ check("cae", "latin", "ae")
 check("lau", "latin", "au")
 check("ei", "latin", "ei")
 check("Chri", "latin", "i")
+check("a~e", "latin", "a")      -- a lyric tie is a consonant
+check("ria~ao", "pt", "ia")
 check("stus", "latin", "u")
 check("la", "la", "a")           -- alias
 -- Portuguese

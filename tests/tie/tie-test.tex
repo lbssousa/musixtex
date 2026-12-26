@@ -1,0 +1,59 @@
+% Checks musixlyr's lyric ties (a~e) in any engine.
+% Typeset with pdftex, xetex or luatex; prints "tie-test: N failures".
+\input musixtex
+\input musixlyr
+\makeatletter
+\newcount\failures \newcount\checks
+\def\fail#1{\immediate\write16{FAIL #1}\global\advance\failures\@ne}
+\def\checkdim#1#2#3{% label, got, want
+  \global\advance\checks\@ne
+  \ifdim\dimexpr#2-(#3)\relax>.01pt \fail{#1: want \the\dimexpr#3, got \the\dimexpr#2}%
+  \else\ifdim\dimexpr#2-(#3)\relax<-.01pt \fail{#1: want \the\dimexpr#3, got \the\dimexpr#2}\fi\fi}
+\def\checkcentre#1#2#3{% syllable, language, expected centre
+  \global\advance\checks\@ne
+  \begingroup
+    \lyrlanguage{#2}\lyr@split{#1}%
+    \edef\got{\iflyr@anchored\detokenize\expandafter{\the\lyr@ctrtoks}\else NONE\fi}%
+    \edef\want{\detokenize{#3}}%
+    \ifx\got\want\else \fail{centre [#2] \detokenize{#1}: want \want, got \got}\fi
+  \endgroup}
+% the width of a syllable as \@lyric boxes it -> \dimen@
+\def\lyrwd#1{\setbox0\hbox{\lyr@settie #1}\dimen@=\wd0 }
+\newdimen\smiledp \newdimen\frownht
+\setbox0\hbox{\lower1ex\hbox{$\scriptstyle\smile$}}\smiledp=\dp0
+\setbox0\hbox{\raise1ex\hbox{$\scriptstyle\frown$}}\frownht=\ht0
+
+\setbox1\hbox{a}\setbox2\hbox{e}\setbox3\hbox{a~e}\setbox5\hbox{o}
+
+% the tie is 0.2em wide and centred
+\lyrwd{a~e}\checkdim{undertie width}{\dimen@}{\wd1+\wd2+.2em}
+\setbox0\hbox{\lyrundertie}\checkdim{\string\lyrundertie}{\wd0}{.2em}
+\checkdim{undertie depth}{\dp0}{\smiledp}
+\setlyrictie{overtie}
+\lyrwd{a~e}\checkdim{overtie width}{\dimen@}{\wd1+\wd2+.2em}
+\setbox0\hbox{\lyrovertie}\checkdim{overtie height}{\ht0}{\frownht}
+\setlyrictie{doubletie}
+\lyrwd{a~e}\checkdim{doubletie width}{\dimen@}{\wd1+\wd2+.2em}
+\setbox0\hbox{\lyrdoubletie}\checkdim{doubletie height}{\ht0}{\frownht}
+\checkdim{doubletie depth}{\dp0}{\smiledp}
+% space: the tilde keeps its meaning, as in musixlyr 2.1c
+\setlyrictie{space}
+\lyrwd{a~e}\checkdim{space width}{\dimen@}{\wd3}
+\setlyrictie{undertie}
+% a tie of one's own
+\begingroup \def\lyrtie{\kern 1em}%
+  \lyrwd{a~e}\checkdim{own tie}{\dimen@}{\wd1+\wd2+1em}\endgroup
+% outside a syllable the tilde is untouched
+\setbox0\hbox{a~e}\checkdim{tilde outside}{\wd0}{\wd3}
+% several ties, and a tie in a group
+\lyrwd{a~e~o}\checkdim{two ties}{\dimen@}{\wd1+\wd2+\wd5+.4em}
+
+% vowel centering: the tie is a consonant (gregorio)
+\checkcentre{a~e}{latin}{a}
+\checkcentre{ria~ao}{pt}{ia}
+\checkcentre{lo~a}{pt}{o}
+\checkcentre{a~[e]}{pt}{e}
+\checkcentre{e~a}{latin}{e}
+
+\immediate\write16{tie-test: \the\failures\space failures in \the\checks\space checks}
+\bye

@@ -24,6 +24,16 @@ for e in pdftex xetex luatex; do
   [[ $line == "split-test: 0 failures"* ]] || fail=1
 done
 
+step "Lyric ties"
+for e in pdftex xetex luatex; do
+  mkdir -p "$out/tie-$e"
+  (cd "$out/tie-$e" && case $e in luatex) luatex --output-format=pdf -interaction=nonstopmode "$OLDPWD/tests/tie/tie-test.tex" ;; *) $e -interaction=nonstopmode "$OLDPWD/tests/tie/tie-test.tex" ;; esac) >/dev/null 2>&1
+  line=$(grep -h 'tie-test:' "$out/tie-$e/tie-test.log" || echo "tie-test: did not run")
+  echo "$e: $line"
+  grep -h '^FAIL' "$out/tie-$e/tie-test.log" || true
+  [[ $line == "tie-test: 0 failures"* ]] || fail=1
+done
+
 step "Regression: syllable mode is musixlyr 2.1c"
 for e in pdftex luatex xetex; do
   check tests/regress.sh $e doc/musixlyr/examples/nonmoriar.tex "$out/reg-nonmoriar-$e"

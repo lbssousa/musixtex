@@ -534,6 +534,7 @@
     % Alles Folgende ist Argument fuer obiges \evtl@offset:
     {\csname llay@\text@name\endcsname% Layoutkontext abrufen
      \lyr@processingtrue
+     \lyr@settie
      \setbox\lyr@box=\hbox{#1}%
      \setbox\lyr@hyphen@box=\hbox{\lyrhyphenchar}%
      \lyr@setanchor
@@ -1217,6 +1218,51 @@
   \dp\lyr@linkbox=0pt
   % Bogen setzen:
   \box\lyr@linkbox}
+
+%%%%%%%%%%
+%
+%  Lyric ties (lbssousa/musixtex fork; GPL-3.0-or-later)
+%
+%  A tilde in the lyrics joins two syllables sung on one note, as in
+%  gregoriotex: a~e prints "a" and "e" with a small tie between them.
+%  For vowel centering the tie is a consonant, so the centre of a~e is
+%  its first vowel group, a, as gregorio does.
+%
+%   \setlyrictie{undertie}   tie below the text (default)
+%   \setlyrictie{overtie}    tie above the text
+%   \setlyrictie{doubletie}  both
+%   \setlyrictie{space}      a tilde is TeX's tie, an unbreakable space
+%                            (musixlyr 2.1c)
+%
+%  \lyrtie is the tie printed; \let\lyrtie to another macro for a tie of
+%  your own.  The ties are 0.2em wide and overlap the letters around them,
+%  as \greundertie, \greovertie and \gredoubletie.
+%
+%%%%%%%%%%
+\newif\iflyr@tie
+\def\lyr@tieglyph#1{\hbox{$\m@th\scriptstyle#1$}}
+\def\lyr@tiebox#1{\hbox to .2em{\hss#1\hss}}
+\def\lyrundertie{\lyr@tiebox{\lower1ex\lyr@tieglyph\smile}}
+\def\lyrovertie{\lyr@tiebox{\raise1ex\lyr@tieglyph\frown}}
+\def\lyrdoubletie{\rlap{\lyrundertie}\lyrovertie}
+
+\def\lyr@tie@undertie{\let\lyrtie\lyrundertie}
+\def\lyr@tie@overtie{\let\lyrtie\lyrovertie}
+\def\lyr@tie@doubletie{\let\lyrtie\lyrdoubletie}
+\def\lyr@tie@space{\lyr@tiefalse}
+\def\setlyrictie#1{%
+  \expandafter\ifx\csname lyr@tie@#1\endcsname\relax
+    \errmessage{musixlyr: unknown lyric tie "#1" (use undertie, overtie,
+      doubletie or space)}%
+  \else
+    \lyr@tietrue
+    \csname lyr@tie@#1\endcsname
+  \fi}
+\setlyrictie{undertie}
+
+% within a syllable, an active tilde prints \lyrtie
+{\catcode`\~=\active
+ \gdef\lyr@settie{\iflyr@tie \def~{\lyrtie}\fi}}
 
 %%%%%%%%%%
 %

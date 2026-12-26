@@ -29,10 +29,17 @@ left.
   `\input musixlyr`) gives musixlyr 2.1c's output exactly (except that `[` and `]` are
   markup and not printed; write `{[}` for a literal bracket).
 
+- A tilde joins two syllables sung on one note (elisions), as in
+  gregoriotex: `Gló-ria~ao` prints a small tie (‿) between *ria* and *ao*.
+  For vowel centering the tie is a consonant, so the centre is *ia*.
+  `\setlyrictie{undertie|overtie|doubletie|space}` chooses the tie, as
+  gregoriotex's `\gresetlyrictie`; `space` gives back TeX's unbreakable
+  space of musixlyr 2.1c, and `\lyrtie` can be redefined.
+
 The manual is
 [`doc/musixlyr/mxlyrcenter.pdf`](doc/musixlyr/mxlyrcenter.pdf), with the
 commands `\lyrcentering`, `\lyrlanguage`, `\setlyrcenterdelims`,
-`\lyrvowelrules` and `\lyrvowelalias`.
+`\lyrvowelrules`, `\lyrvowelalias` and `\setlyrictie`.
 
 ## What changed
 
@@ -54,6 +61,10 @@ Only the lyrics package; the rest of MusiXTeX is CTAN's 1.41, untouched.
   "Vowel centering" paragraph, and the melisma and left-justification
   text updated. Only prose changed, so it still serves as a regression
   test against 2.1c.
+- Also in `tex/musixlyr.tex`: lyric ties. A new block "Lyric ties" defines
+  `\setlyrictie`, `\lyrtie`, `\lyrundertie`, `\lyrovertie` and
+  `\lyrdoubletie`; `\@lyric` makes the tilde print `\lyrtie` inside the
+  syllable only. No regression document has a tilde in its lyrics.
 - New: `tex/musixlyr-vowels.lua`, `tex/musixlyr-vowels.dat`,
   `tex/musixlyr-vowels.tex`, `doc/musixlyr/mxlyrcenter.tex`.
 
@@ -74,6 +85,7 @@ musixtex -p song          # or pdftex / luatex --output-format=pdf / xetex
 
 - `tests/vowels_test.lua`: the Lua rules;
 - `tests/split-test.tex`: syllable splitting in pdfTeX, XeTeX and LuaTeX;
+- `tests/tie/tie-test.tex`: lyric ties (widths, the four settings, centering) in the three engines;
 - `tests/stanzas/`: every verse keeps one baseline (plain TeX in three
   engines with a `\lyrlayout` font and a tall glyph; a psalm in EB Garamond
   with pdfLaTeX), and the old behaviour is shown to fail the same check;
