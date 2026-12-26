@@ -1,0 +1,19 @@
+% Three verses in plain TeX: the second in a larger font through \lyrlayout,
+% the third with a tall glyph at one note only.  Every verse must keep one
+% baseline.  Typeset with any engine.
+\input musixtex
+\input musixlyr
+\font\bigrm=cmr12 at 13pt
+\nobarnumbers
+\generalmeter{\meterfrac44}
+\setlyrics{a}{la la la la la la la la}
+\setlyrics{b}{big big big big big big big big}
+\setlyrics{c}{one two {\vrule height 14pt depth 5pt}four five six se-ven eight}
+\assignlyrics1{a,b,c}
+\setsongraise1{-3mm}
+\startextract
+ \znotes\verses{,\lyrlayout{\bigrm},}\en
+ \NOtes\qu g\qu h\qu i\qu h\en\bar
+ \NOtes\qu g\qu h\qu i\qu h\en
+\endextract
+\bye

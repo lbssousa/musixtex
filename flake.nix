@@ -39,6 +39,10 @@
             ps.cm-super
             ps.lm
             ps.luaotfload
+            ps.ebgaramond
+            ps.fontaxes
+            ps.mweights
+            ps.xkeyval
             ps.luatex
             ps.xetex
           ]);

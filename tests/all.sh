@@ -31,6 +31,30 @@ for e in pdftex luatex xetex; do
 done
 check tests/regress.sh pdflatex doc/musixlyr/mxlyrdoc.tex "$out/reg-mxlyrdoc"
 
+step "Stanza baselines: every verse keeps one baseline"
+check_lines() { # pdf, expectation (pass|fail)
+  local res
+  res=$(python3 -I tests/stanzas/check-baselines.py "$1" | tail -1)
+  if [[ $2 == pass ]]; then
+    [[ $res == *" 0 misaligned" ]] || { echo "$1: $res"; fail=1; return; }
+  else
+    [[ $res != *" 0 misaligned" ]] || { echo "$1: no misalignment with \\musixlyrfixedlines{false}"; fail=1; return; }
+  fi
+  echo "$(basename "$1"): $res (expected: $2)"
+}
+for e in pdftex luatex xetex; do
+  check tests/run.sh $e tests/stanzas/layout-plain.tex "$out/stanzas-$e" && check_lines "$out/stanzas-$e/layout-plain.pdf" pass
+done
+mkdir -p "$out/stanzas-latex"
+(cd "$out/stanzas-latex" &&
+  pdflatex -interaction=nonstopmode -halt-on-error "$OLDPWD/tests/stanzas/psalm-ebgaramond.tex" >/dev/null &&
+  pdflatex -interaction=nonstopmode -halt-on-error -jobname psalm-old \
+    "\\def\\musixlyrfixedlines{false}\\input{$OLDPWD/tests/stanzas/psalm-ebgaramond.tex}" >/dev/null) \
+  || { echo "psalm-ebgaramond failed"; fail=1; }
+check_lines "$out/stanzas-latex/psalm-ebgaramond.pdf" pass
+# the bug itself, to be sure the test can see it
+check_lines "$out/stanzas-latex/psalm-old.pdf" fail
+
 step "Vowel mode against the reference images"
 mkdir -p tests/vowel/ref
 for spec in pdftex:vowel-demo pdftex:piece luatex:unicode-demo xetex:unicode-demo; do

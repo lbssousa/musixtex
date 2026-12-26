@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Regression: musixlyr in syllable mode must typeset exactly like the
-# original musixlyr 2.1c installed with TeX Live.
+# Regression: musixlyr in syllable mode, with lines of variable height
+# (\musixlyrfixedlines{false}), must typeset exactly like the original
+# musixlyr 2.1c installed with TeX Live.
 # usage: tests/regress.sh <engine> <file.tex> [outdir]
 #   engine: pdflatex | pdftex | luatex | xetex ...; plain files go through
 #   tests/run.sh, LaTeX files through the engine directly (one pass each).
@@ -34,9 +35,9 @@ typeset_one() { # dir texinputs preamble
   )
 }
 
-# the original: the system tree only; the fork: its tex/ first, syllable mode
+# the original: the system tree only; the fork: its tex/ first, in 2.1c mode
 typeset_one "$out/orig" "" ""
-typeset_one "$out/fork" "$fork//:" '\def\musixlyrcentering{syllable}'
+typeset_one "$out/fork" "$fork//:" '\def\musixlyrcentering{syllable}\def\musixlyrfixedlines{false}'
 
 pdftoppm -r 100 -png "$out/orig/$name.pdf" "$out/orig/$name"
 pdftoppm -r 100 -png "$out/fork/$name.pdf" "$out/fork/$name"

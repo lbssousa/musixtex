@@ -1299,6 +1299,24 @@ see~\ref{indivlayout}) unless you do not want the spacing to be
 adjusted. (\TeX perts only: If you like to define your own vertical
 spacing, you may redefine the \ci{lyrstrutbox} yourself.)
 
+\leavevmode\label{fixedlines}%
+Since version~2.2, every verse keeps a single baseline across the
+whole system, whatever its syllables hold. Each verse's line has the
+height and depth of the lyrics strut, or of the strut measured in that
+verse's own \verb|\lyrlayout| font if that is larger; a tall or deep
+glyph (an accented capital, a long descender, a parenthesis in a font
+such as EB Garamond) no longer pushes the lines apart at its note,
+which used to shift every verse of that column. Under \LaTeX, the
+strut is also measured again at \verb|\begin{document}|, in the
+document's font rather than the preamble's. Say
+\begin{quote}\ci{lyrfixedlinesfalse}\end{quote}
+to let lines grow with their contents as in version~2.1c (or
+\verb|\def|\ci{musixlyrfixedlines}\verb|{false}| before loading
+\musixlyr), and
+\begin{quote}\ci{lyrautostrutfalse}\end{quote}
+to keep the \ci{lyrstrutbox} you defined yourself without measuring
+each verse's font.
+
 
 
 \subsection{Auxiliary lyrics}

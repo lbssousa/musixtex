@@ -333,7 +333,7 @@
     % perform action for all assigned verses
     \set@texte@current{%
       \ifx\@texte\empty\else
-	\vplace@lyrics{\loop@texte  \hbox{\lyr@strut #1}\@repeat}%
+	\vplace@lyrics{\loop@texte  \lyr@line{#1}\@repeat}%
       \fi}%
   \else
     % text name already selected -> perform action for this one only
@@ -354,7 +354,7 @@
   % #2: action list tail = actions for remaining verses
   \def\@param{#2}%
   % perfrom action
-  \hbox{\lyr@strut #1}}
+  \lyr@line{#1}}
 
 
 %%%%%%%%%%
@@ -367,6 +367,51 @@
   \setbox0=\hbox{()}%
   \setbox\lyrstrutbox=\hbox{\vrule height 1.1\ht0 depth 1.1\dp0 width\z@}}
 \setlyrstrut     % initialize
+
+%
+% Lines of constant height (lbssousa/musixtex fork; GPL-3.0-or-later).
+% A verse's line in a lyrics column used to grow with its tallest or
+% deepest glyph at that note, and since the column is centred, every verse
+% of the column moved with it.  Each line now has the height and depth of
+% the strut, or of the strut measured in the verse's own \lyrlayout font
+% when that is larger, whatever it holds.  \lyrfixedlinesfalse restores
+% musixlyr 2.1c; \lyrautostrutfalse keeps \lyrstrutbox alone.
+%
+\newif\iflyrfixedlines
+\newif\iflyrautostrut \lyrautostruttrue
+\newbox\lyr@linebox
+\newbox\lyr@versestrutbox
+\newdimen\lyr@lineht
+\newdimen\lyr@linedp
+\ifx\musixlyrfixedlines\undefined
+  \lyrfixedlinestrue
+\else
+  \csname lyrfixedlines\musixlyrfixedlines\endcsname
+\fi
+
+\def\lyr@line#1{%
+  \iflyrfixedlines
+    \setbox\lyr@linebox=\hbox{#1}%
+    \lyr@lineht=\ht\lyrstrutbox
+    \lyr@linedp=\dp\lyrstrutbox
+    \iflyrautostrut
+      \setbox\lyr@versestrutbox=\hbox{\csname llay@\text@name\endcsname ()}%
+      \ifdim1.1\ht\lyr@versestrutbox>\lyr@lineht
+        \lyr@lineht=1.1\ht\lyr@versestrutbox \fi
+      \ifdim1.1\dp\lyr@versestrutbox>\lyr@linedp
+        \lyr@linedp=1.1\dp\lyr@versestrutbox \fi
+    \fi
+    \ht\lyr@linebox=\lyr@lineht
+    \dp\lyr@linebox=\lyr@linedp
+    \box\lyr@linebox
+  \else
+    \hbox{\lyr@strut #1}%
+  \fi}
+
+% LaTeX: measure the strut in the document's font, not in the preamble's
+\ifx\AtBeginDocument\undefined\else
+  \AtBeginDocument{\iflyrfixedlines\setlyrstrut\fi}
+\fi
 
 
 %%%%%%%%%%

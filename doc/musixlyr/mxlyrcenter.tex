@@ -101,8 +101,9 @@ too.
   end of the current \TeX{} group and applies to every verse; any other
   argument is an error.
 \item[\cs{lyrcentering\{syllable\}}] musixlyr 2.1c's placement: whole
-  syllables centred, melisma starts flush left.  The output is the same as
-  2.1c's, except that the centre delimiters are not printed.
+  syllables centred, melisma starts flush left.  Together with
+  \cs{lyrfixedlinesfalse}, the output is the same as 2.1c's, except that the
+  centre delimiters are not printed.
 \item[\cs{def}\cs{musixlyrcentering\{syllable\}}] before loading musixlyr
   chooses the initial mode for a whole document.
 \item[\cs{lyrlanguage\{\textit{language}\}}] The language of the vowel
@@ -135,6 +136,12 @@ Words given by hand with \cs{lyric\{\dots\}}, \cs{lyric*\{\dots\}} or
 \cs{lyrich} are centred the same way, delimiters included.
 
 \cs{llyr} and \cs{leftlyr}\texttt{true} still put a syllable flush left.
+
+Version~2.2 also keeps every verse on a single baseline: each verse's
+line has a constant height, measured in its font, so a tall accent or a
+long descender in one verse no longer shifts the column at its note
+(\cs{lyrfixedlinesfalse}, or \cs{def}\cs{musixlyrfixedlines\{false\}}
+before loading, restores 2.1c; see the musixlyr manual).
 
 \section{Portuguese, with pdf\LaTeX}
 

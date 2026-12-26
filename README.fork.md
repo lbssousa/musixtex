@@ -24,8 +24,9 @@ left.
   `tex/musixlyr-vowels.tex`, including UTF-8 accented letters in pdfTeX.
 - A syllable with control sequences, braces or spaces is centred as a
   whole unless it has marks: write `l[\'e]`.
-- `\lyrcentering{syllable}`, or `\def\musixlyrcentering{syllable}` before
-  `\input musixlyr`, gives musixlyr 2.1c's output exactly (except that `[` and `]` are
+- `\lyrcentering{syllable}` with `\lyrfixedlinesfalse` (or
+  `\def\musixlyrcentering{syllable}\def\musixlyrfixedlines{false}` before
+  `\input musixlyr`) gives musixlyr 2.1c's output exactly (except that `[` and `]` are
   markup and not printed; write `{[}` for a literal bracket).
 
 The manual is
@@ -42,6 +43,13 @@ Only the lyrics package; the rest of MusiXTeX is CTAN's 1.41, untouched.
   its middle; `\parse@melisma` and `\beginmel` no longer force melisma
   starts flush left in vowel mode; new block "Vowel centering" at the end.
   The file stays in Latin-1, as upstream.
+- Also in `tex/musixlyr.tex`: every verse keeps one baseline. A verse's line
+  in a lyrics column used to grow with its tallest glyph at that note (an
+  accented capital, a descender in EB Garamond), shifting the whole column;
+  lines now have the strut's height, measured in the verse's `\lyrlayout`
+  font and, under LaTeX, again at `\begin{document}`. `\lyrfixedlinesfalse`
+  (or `\def\musixlyrfixedlines{false}` before loading) restores 2.1c, and
+  `tests/stanzas/` checks the baselines with `pdftotext -bbox`.
 - `doc/musixlyr/mxlyrdoc.tex`, the musixlyr manual: version 2.2, a
   "Vowel centering" paragraph, and the melisma and left-justification
   text updated. Only prose changed, so it still serves as a regression
@@ -66,7 +74,10 @@ musixtex -p song          # or pdftex / luatex --output-format=pdf / xetex
 
 - `tests/vowels_test.lua`: the Lua rules;
 - `tests/split-test.tex`: syllable splitting in pdfTeX, XeTeX and LuaTeX;
-- `tests/regress.sh`: in syllable mode the fork must typeset the musixlyr
+- `tests/stanzas/`: every verse keeps one baseline (plain TeX in three
+  engines with a `\lyrlayout` font and a tall glyph; a psalm in EB Garamond
+  with pdfLaTeX), and the old behaviour is shown to fail the same check;
+- `tests/regress.sh`: in syllable mode with `\musixlyrfixedlines{false}`, the fork must typeset the musixlyr
   example, `tests/vowel/piece.tex` (three engines) and the whole musixlyr
   manual (pdfLaTeX) pixel for pixel like TeX Live's musixlyr 2.1c;
 - vowel mode against the images in `tests/vowel/ref` (`just update-refs`

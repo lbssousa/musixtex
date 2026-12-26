@@ -1,0 +1,34 @@
+% Psalmody in four stanzas, with a reciting note,, set in EB Garamond with pdfLaTeX.  Tall accented
+% capitals, descenders and parentheses turn up in some stanzas at some notes
+% only: every stanza must still keep one baseline across the whole system.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{ebgaramond}
+\usepackage{musixtex}
+\input musixlyr
+\pagestyle{empty}
+\begin{document}
+\lyrlanguage{pt}
+\setlyrics{s1}{Lou-vai o Se-nhor, to-das as na-ções, glo-ri-fi-cai-o, po-vos to-dos.}
+\setlyrics{s2}{Á-gua vi-va que jor-ra (pa-ra) sem-pre na Ci-da-de de Deus.}
+\setlyrics{s3}{Por-que é gran-de pa-ra nós a sua mi-se-ri-cór-dia, É pa-ra sem-pre.}
+\setlyrics{s4}{Gló-ria ao Pai e ao Fi-lho e ao Es-pí-ri-to San-to. Á-men, á-men.}
+\assignlyrics1{s1,s2,s3,s4}
+\setsongraise1{-5mm}
+\nobarnumbers
+\generalmeter{\meterC}
+\begin{music}
+\startextract
+% a reciting note, with its own text in every stanza
+\NOTEs\verses{\lyric{(Sal-mo) Ale-lu-ia,},\lyric{Ó Je-ru-sa-lém,},%
+  \lyric{qual é o po-vo},\lyric{Ago-ra e sem-pre}}\wh g\en\bar
+\Notes\qu g\qu h\qu i\qu h\en\bar
+\Notes\qu g\qu h\qu i\qu h\en\bar
+\Notes\qu g\qu h\qu i\qu h\en\bar
+\Notes\qu g\qu h\qu i\qu h\en\bar
+\Notes\qu g\qu h\qu i\qu h\en\bar
+\Notes\hu g\en
+\endextract
+\end{music}
+\end{document}
