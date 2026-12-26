@@ -41,9 +41,29 @@ The manual is
 commands `\lyrcentering`, `\lyrlanguage`, `\setlyrcenterdelims`,
 `\lyrvowelrules`, `\lyrvowelalias` and `\setlyrictie`.
 
+## Text on bar lines
+
+`\bartext{<pitch>}{<text>}`, given before `\bar`, centres `<text>` over
+the next bar rule, with its baseline at `<pitch>` of the top staff (a
+letter or a number, as in `\zcharnote`, in treble-clef positions). It
+places the flex and mediant signs of psalm tones on their bar lines:
+
+```tex
+\Notes\qu g\en\bartext{p}{$\dagger$}\bar   % or \GreDagger, \GreStar
+```
+
+Several `\bartext` before one bar are all printed; double bars, repeats
+and the bar at a line end are measured as drawn.
+
 ## What changed
 
-Only the lyrics package; the rest of MusiXTeX is CTAN's 1.41, untouched.
+The lyrics package and one addition to `tex/musixtex.tex`; the rest of
+MusiXTeX is CTAN's 1.41, untouched.
+
+- `tex/musixtex.tex`: `\bartext`. `\n@wbar`, where every bar is drawn,
+  boxes the bar rule when a text is pending, measures it, and centres the
+  texts on it; without `\bartext` it draws the rule as before, so the
+  output doesn't change.
 
 - `tex/musixlyr.tex`: musixlyr 2.2. `\@lyric` measures a syllable from
   its anchor (the left edge of the centre plus half its width) instead of
@@ -86,6 +106,7 @@ musixtex -p song          # or pdftex / luatex --output-format=pdf / xetex
 - `tests/vowels_test.lua`: the Lua rules;
 - `tests/split-test.tex`: syllable splitting in pdfTeX, XeTeX and LuaTeX;
 - `tests/tie/tie-test.tex`: lyric ties (widths, the four settings, centering) in the three engines;
+- `tests/bartext/`: `\bartext` is centred on thin, double and line-end bars and sits at the height of `\zcharnote` (positions read with `\pdfsavepos`/`\savepos`), in the three engines;
 - `tests/stanzas/`: every verse keeps one baseline (plain TeX in three
   engines with a `\lyrlayout` font and a tall glyph; a psalm in EB Garamond
   with pdfLaTeX), and the old behaviour is shown to fail the same check;

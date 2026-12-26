@@ -2783,12 +2783,44 @@
 \let\fil@barno\empty
 \let\atnextbar\empty
 
+%%
+%  Text centred on a bar line (lbssousa/musixtex fork)
+%
+%  \bartext{<pitch>}{<text>}, given before \bar (or before the bar that
+%  ends a line or the piece), centres <text> horizontally over the next
+%  bar rule, with its baseline at <pitch> of the top staff of the system.
+%  <pitch> is a letter or a number as in \zcharnote, read with treble-clef
+%  positions whatever the clef (e = bottom line, m = top line, n = 9...).
+%  Several \bartext before the same bar are all printed.  The rule is
+%  measured as drawn, so double bars and repeats work too.  Without
+%  \bartext, bars are drawn exactly as before.
+%%
+\newbox\bar@box
+\let\bar@texts\empty
+\def\bartext#1#2{%
+  \expandafter\gdef\expandafter\bar@texts\expandafter{%
+    \bar@texts\write@bartext{#1}{#2}}}
+\def\write@bartext#1#2{{%
+  \getn@i#1\relax
+  \advance\n@i-\ut@ref \advance\n@i-\ut@ref \advance\n@i-\transpose
+  \y@\altplancher \advance\y@\systemheight \advance\y@-8\internote
+  \advance\y@\n@i\internote
+  \rlap{\hbox to\wd\bar@box{\hss\raise\y@\hbox{#2}\hss}}}}
+\def\bar@withtexts{%
+  \ifx\bar@texts\empty
+    \barrul@
+  \else
+    \setbox\bar@box\hbox{\barrul@}%
+    \bar@texts \global\let\bar@texts\empty
+    \box\bar@box
+  \fi}
+
 \def\n@wbar{%
   \t@rmskip % essai DT
   \advance\n@skip\beforeruleskip \widthtyp@\@ne \t@rmskip
 % \ifdim\cut@v>\z@ \else\ifx\barrul@\thinrul@ \else\global\cut@v.9\Interligne \fi\fi	%-simick
 % \barrul@\widthtyp@\z@ \fil@termskip\let\barrul@\thinrul@				%-simick
-  \barrul@\widthtyp@\z@ \fil@termskip							%+simick
+  \bar@withtexts\widthtyp@\z@ \fil@termskip						%+simick, lbssousa fork: \bartext
   \advance\barsinpi@c@\@ne \fil@barno
   \ifx\no@b\empty \message{bar \the\barno}\fi
   \advance\barno\@ne \advance\lin@pos\x@skip \atnextbar \let\atnextbar\empty

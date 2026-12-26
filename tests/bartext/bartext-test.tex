@@ -1,0 +1,36 @@
+% Checks \bartext (text centred on a bar line) in any engine.
+% Typeset with pdftex, xetex or luatex through tests/run.sh, then run
+%   python3 -I tests/bartext/check-bartext.py bartext-test.log
+% Every mark writes "POS <name> <x> <y>" (sp) to the log at shipout.
+\input musixtex
+\makeatletter
+% the name is expanded now, the position at shipout
+\def\mk#1{\edef\mk@name{#1}\expandafter\mk@\expandafter{\mk@name}}
+\ifdefined\savepos
+  \def\mk@#1{\savepos\write-1{POS #1 \the\lastxpos\space\the\lastypos}}
+\else
+  \def\mk@#1{\pdfsavepos\write-1{POS #1 \the\pdflastxpos\space\the\pdflastypos}}
+\fi
+% the bar rules mark their edges
+\def\thinrul@{\mk{\bartag L}\writ@rule\lthick\mk{\bartag R}}
+\def\thickrul@{\writ@rule\big@spc\mk{\bartag R}}
+% a 4pt wide text marking its edges
+\def\tx#1{\hbox to 4pt{\mk{#1L}\hss\mk{#1R}}}
+\def\bartag{}
+\nobarnumbers
+\instrumentnumber1
+\startpiece
+% 1: thin bar
+\Notes\qu g\en\def\bartag{b1}\bartext{p}{\tx{t1}}\bar
+% 2: thin bar, height compared with \zcharnote at the same pitch
+\Notes\zcharnote{n}{\mk{zc}}\qu h\en\def\bartag{b2}\bartext{n}{\tx{t2}}\bar
+% 3: double bar, and two texts on it
+\Notes\qu i\en\def\bartag{b3}\setdoubleBAR\bartext{p}{\tx{t3}}\bartext{12}{\tx{u3}}\bar
+% 4: bar without text: nothing printed
+\Notes\qu j\en\def\bartag{b4}\bar
+% 5: bar at the end of a line
+\Notes\qu g\en\def\bartag{b5}\bartext{p}{\tx{t5}}\alaligne
+\Notes\qu h\en\def\bartag{b6}\bar
+\Notes\qu i\en
+\Endpiece
+\bye

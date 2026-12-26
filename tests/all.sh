@@ -34,6 +34,16 @@ for e in pdftex xetex luatex; do
   [[ $line == "tie-test: 0 failures"* ]] || fail=1
 done
 
+step "Text centred on bar lines (\\bartext)"
+for e in pdftex xetex luatex; do
+  if tests/run.sh $e tests/bartext/bartext-test.tex "$out/bartext-$e" >/dev/null 2>&1; then
+    printf '%s: ' $e
+    python3 -I tests/bartext/check-bartext.py "$out/bartext-$e/bartext-test.log" || fail=1
+  else
+    echo "$e: bartext-test did not run"; fail=1
+  fi
+done
+
 step "Regression: syllable mode is musixlyr 2.1c"
 for e in pdftex luatex xetex; do
   check tests/regress.sh $e doc/musixlyr/examples/nonmoriar.tex "$out/reg-nonmoriar-$e"
