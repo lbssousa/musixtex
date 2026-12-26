@@ -42,6 +42,10 @@ Only the lyrics package; the rest of MusiXTeX is CTAN's 1.41, untouched.
   its middle; `\parse@melisma` and `\beginmel` no longer force melisma
   starts flush left in vowel mode; new block "Vowel centering" at the end.
   The file stays in Latin-1, as upstream.
+- `doc/musixlyr/mxlyrdoc.tex`, the musixlyr manual: version 2.2, a
+  "Vowel centering" paragraph, and the melisma and left-justification
+  text updated. Only prose changed, so it still serves as a regression
+  test against 2.1c.
 - New: `tex/musixlyr-vowels.lua`, `tex/musixlyr-vowels.dat`,
   `tex/musixlyr-vowels.tex`, `doc/musixlyr/mxlyrcenter.tex`.
 

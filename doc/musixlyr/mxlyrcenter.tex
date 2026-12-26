@@ -78,8 +78,8 @@ For each syllable, in this order:
   \emph{prefix} such as Latin \emph{i} or \emph{u} before another vowel
   (\emph{Ie}-sus, \emph{qu}am) and taking in a \emph{suffix} after it
   (English \emph{w}).  A syllable without vowels is centred on a
-  \emph{secondary} string if it has one (the \emph{r} of Czech
-  \emph{krk}).
+  \emph{secondary} string if its language has one (in LuaTeX, the
+  \emph{r} of Czech \emph{krk}).
 \item Otherwise the syllable is centred as a whole, as in musixlyr 2.1c.
   Use the delimiters for syllables with accents written as macros, such
   as \verb|l\'e|: \verb|l[\'e]|.
@@ -97,7 +97,9 @@ too.
 
 \begin{description}
 \item[\cs{lyrcentering\{vowel\}}] Anchor syllables on their vowel group
-  (the default).
+  (the default).  Like \cs{lyrcentering\{syllable\}}, it lasts until the
+  end of the current \TeX{} group and applies to every verse; any other
+  argument is an error.
 \item[\cs{lyrcentering\{syllable\}}] musixlyr 2.1c's placement: whole
   syllables centred, melisma starts flush left.  The output is the same as
   2.1c's, except that the centre delimiters are not printed.
@@ -112,10 +114,25 @@ too.
 \item[\cs{setlyrcenterdelims\{\textit{open}\}\{\textit{close}\}}] Change
   the centre delimiters, for example \verb|\setlyrcenterdelims()|.  A
   delimiter character inside braces is printed: \verb|{[}|.
-\item[\cs{lyrvowelrules}, \cs{lyrvowelalias}] Define rules for pdf\TeX{} and
-  Xe\TeX; see \texttt{musixlyr-vowels.tex}.  In LuaTeX, add a language to
-  \texttt{musixlyr-vowels.dat}.
+\item[\cs{lyrvowelrules\{\textit{language}\}\{\textit{vowels}\}\{\textit{prefixes}\}\{\textit{suffixes}\}\{\textit{secondary}\}}]
+  Define the rules of a language for pdf\TeX{} and Xe\TeX.
+  \textit{vowels} are the vowel letters, one after another; the other three
+  arguments are lists of strings separated by commas, without spaces, and
+  may be empty.  No case folding is done: list upper- and lower-case
+  forms.  For example
+  \verb|\lyrvowelrules{italian}{aàeèéiìoòuù...}{qu,gu}{}{}|.  The rules
+  shipped are in \texttt{musixlyr-vowels.tex}.
+\item[\cs{lyrvowelalias\{\textit{alias}\}\{\textit{language}\}}] Another
+  name for a language of \cs{lyrvowelrules}.
 \end{description}
+
+In LuaTeX these two commands have no effect on the detection: add a
+language to \texttt{musixlyr-vowels.dat} instead, in Gregorio's format
+(\texttt{language}, \texttt{alias}, \texttt{vowel}, \texttt{prefix},
+\texttt{suffix} and \texttt{secondary} statements).
+
+Words given by hand with \cs{lyric\{\dots\}}, \cs{lyric*\{\dots\}} or
+\cs{lyrich} are centred the same way, delimiters included.
 
 \cs{llyr} and \cs{leftlyr}\texttt{true} still put a syllable flush left.
 

@@ -73,9 +73,11 @@
 
 
 \title{\musixlyr\ --- a \musixtex\ Extension Package for Lyrics Handling
-       (Version 2.1c)}
+       (Version 2.2)}
 \author{\copyright\ Rainer Dunker 1996--2003\\
-	{\tt rainer.dunker@web.de}}
+	{\tt rainer.dunker@web.de}\\[1ex]
+	{\small vowel centering (version 2.2, lbssousa/musixtex fork):
+	Laercio de Sousa 2026}}
 \maketitle
 \thispagestyle{empty}
 
@@ -175,6 +177,13 @@ functional additions:
    version compatibility (according to a suggestion by Dirk Laurie).
 \end{itemize}
 
+Version~2.2, from the lbssousa/musixtex fork of \musixtex, anchors
+every syllable on its vowel group, as gregoriotex does: the vowel, the
+diphthong, or a group of letters marked with \verb|[ ]|, is centred on
+the first note of the syllable, and a syllable starting a melisma is no
+longer left-justified (see~\ref{vowelcentering}). Its own manual,
+{\tt mxlyrcenter.pdf}, describes it in full.
+
 Suggestions for other useful things are welcome.
 
 
@@ -198,6 +207,14 @@ to earlier versions:
    By default, auxiliary lyrics are now placed vertically {\em
    above\/} (no longer below) the staff they are assigned to; see
    section~\ref{auxlyr-vertical-position-default}.
+ %
+ \item
+   Since version~2.2, syllables are centred on their vowel group
+   rather than as a whole, syllables starting a melisma are no longer
+   left-justified, and the characters \verb|[| and \verb|]| mark the
+   centre of a syllable instead of being printed. Say
+   \ci{lyrcentering}\verb|{syllable}| for the placement of
+   version~2.1c; see section~\ref{vowelcentering}.
 \end{itemize}
 
 
@@ -534,7 +551,10 @@ which are discussed in the following paragraphs.
      \hspace*{\fill}\ci{beginmel}\hfill\ci{endmel}\hspace*{\fill}
     \end{quote}
     issued before the first and last note, respectively, of the melisma.
-    This left-justifies the current word/syllable, suspends lyrics until
+    This places the current word/syllable on the first note of the
+    melisma (centred on its vowel group; left-justified in
+    version~2.1c and with \ci{lyrcentering}\verb|{syllable}|, see
+    section~\ref{vowelcentering}), suspends lyrics until
     after the melisma, and sets up a ``word extension
     underline''\footnote{I am not sure whether this is the appropriate
     term; it is taken from the {\sl Finale\/} reference manual.} unless
@@ -590,8 +610,8 @@ which are discussed in the following paragraphs.
    denotation must {\bf precede} the hyphen --- for example:
    \verb|abc__-def| ({\bf not:} \verb|abc-__def|).
    
-   All melisma properties mentioned above (lyrics suspension, left
-   justification of syllable, word extension underline, system break
+   All melisma properties mentioned above (lyrics suspension,
+   placement of the syllable, word extension underline, system break
    support) also apply to melismas specified this way. For reference,
    here is the lyrics definition section of the example above, this time
    utilizing the underscore melisma technique (note that, in this case,
@@ -786,7 +806,8 @@ easier to hard-code them within \ci{setlyrics}.
  \item[Left justification.] Say
    \begin{quote}\ci{llyr}\end{quote}
    in order to have the next word/syllable left-justified to the
-   notehead instead of centered.
+   notehead instead of centered (on its vowel group, see
+   section~\ref{vowelcentering}).
 
    If you prefer to have left justification as the default, say
    \begin{quote}\ci{leftlyrtrue}\end{quote}
@@ -972,6 +993,24 @@ easier to hard-code them within \ci{setlyrics}.
 \subsection{Horizontal positioning}
 \label{horizpos}
 
+\paragraph{Vowel centering.}\label{vowelcentering}
+By default, a word/syllable is placed so that its {\em vowel group\/}
+is centred on the note head: the vowel or diphthong, found by the
+rules of the language set with \ci{lyrlanguage}\verb|{|\var{language}\verb|}|
+(Latin by default), or a group of letters marked by the centre
+delimiters, \verb|[| and \verb|]| unless changed with
+\ci{setlyrcenterdelims}: \verb|s[tr]a|. A syllable containing \TeX\
+commands, braces or spaces is centred as a whole unless it is marked,
+e.\,g.~\verb|l[\'e]|. Say
+\begin{quote}\ci{lyrcentering}\verb|{syllable}|\end{quote}
+to centre whole syllables and left-justify melisma starts, as
+version~2.1c did (\ci{lyrcentering}\verb|{vowel}| switches back), or
+define \verb|\def|\ci{musixlyrcentering}\verb|{syllable}| before
+loading \musixlyr\ to start a document that way. {\tt mxlyrcenter.pdf}
+has the details, including the vowel rules (\ci{lyrvowelrules},
+\ci{lyrvowelalias}).
+
+\paragraph{Interword space.}
 \musixlyr\ takes care of blank space between words. If a word --- at
 its default position --- would come too close to or overlap the
 previous word, it is shifted right in order to ensure a minimum of
